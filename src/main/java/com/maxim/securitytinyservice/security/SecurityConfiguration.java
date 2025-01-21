@@ -18,6 +18,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
@@ -40,13 +42,15 @@ public class SecurityConfiguration {
     @Value("${remember-me.key}")
     String rememberMeKey;
 
+
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtSecurityFilter jwtSecurityFilter) throws Exception {
         return http
 
                 .authorizeHttpRequests((authorize) ->
                         authorize
-                                .requestMatchers("/login").permitAll()
+                                .requestMatchers("/login", "/register").permitAll()
                                 .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .cors(AbstractHttpConfigurer::disable)
@@ -56,19 +60,20 @@ public class SecurityConfiguration {
                 .build();
     }
 
-    @Bean
-    public UserDetailsManager userDetailsService() {
 
-        JdbcUserDetailsManager u = new JdbcUserDetailsManager(dataSource);
-        UserDetails admin = User.builder()
-                .username("admin")
-                .password("{noop}admin")
-                .roles("admin")
-                .build();
-
-        u.createUser(admin);
-        return u;
-    }
+//    @Bean
+//    public UserDetailsManager userDetailsService() {
+//
+//        JdbcUserDetailsManager u = new JdbcUserDetailsManager(dataSource);
+//        UserDetails admin = User.builder()
+//                .username("admin")
+//                .password("{noop}admin")
+//                .roles("admin")
+//                .build();
+//
+//        u.createUser(admin);
+//        return u;
+//    }
 
     @Bean
     public AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {

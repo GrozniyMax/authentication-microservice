@@ -1,8 +1,8 @@
 package com.maxim.securitytinyservice.controller;
 
 import com.maxim.securitytinyservice.database.repos.UserRepository;
-import com.maxim.securitytinyservice.dto.UserInformationDto;
-import com.maxim.securitytinyservice.dto.mapper.UserMapper;
+import com.maxim.securitytinyservice.model.user.mapper.UserMapper;
+import com.maxim.securitytinyservice.model.user.dto.UserDtoPublic;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -28,13 +28,14 @@ public class AdminController {
 
     @GetMapping("/users-list")
     @PreAuthorize("hasRole(\"admin\")")
-    public List<UserInformationDto> userInformationList(@RequestParam("user") List<String> usernameList) {
+    public List<UserDtoPublic> userInformationList(@RequestParam("user") List<String> usernameList) {
         return usernameList.stream()
                 .distinct()
-                .map(userRepository::findById)
+                .map(userRepository::findByUsername)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
-                .map(userMapper::userToUserDto)
+                .map(userMapper::toUser)
+                .map(userMapper::toPublicDto)
                 .toList();
     }
 
